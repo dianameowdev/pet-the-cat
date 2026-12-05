@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Погладь котика</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <h1>Pet the Cat!</h1>
+
+  <div id="start-screen">
+    <h1>Pet the Cat!</h1>
+    <p>Can you reach level 10 in 50 seconds?</p>
+    <button id="start-btn">Start Game</button>
+  </div>
+
+  <div id="hud">
+    <div class="hud-item">Time: <span id="time-left">50</span>s</div>
+    <div class="hud-item">Score: <span id="score-value">0</span></div>
+    <div class="hud-item">Level: <span id="level-value">1</span></div>
+  </div>
+  
+  <div id="game-area">
+    <img id="cat" src="cat-normal.png" alt="cat" draggable="false">
+    
+  <div id="level-up-screen" class="hidden">
+      <h2>Level Up!</h2>
+      <p>You reached level <span id="level-up-value">2</span></p>
+      <p class="bonus-text">+3 seconds!</p>
+      <button id="continue-btn">Continue</button>
+    </div>
+
+    <div id="game-over" class="hidden">
+      <h2>Game Over</h2>
+      <p>Your score: <span id="final-score">0</span></p>
+      <button id="restart-btn">Play Again</button>
+    </div>
+
+    <div id="game-win" class="hidden">
+      <h2>🎉 You Win! 🎉</h2>
+      <p>You reached level 10!</p>
+      <p>Your score: <span id="win-score">0</span></p>
+      <button id="restart-btn-win">Play Again</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
