@@ -15,6 +15,7 @@ const startBtn = document.getElementById('start-btn');
 const levelUpScreen = document.getElementById('level-up-screen');
 const levelUpValue = document.getElementById('level-up-value');
 const continueBtn = document.getElementById('continue-btn');
+const API_URL = 'https://cat-game-backend-17fv.onrender.com';
 
 // --- НАСТРОЙКИ ---
 let score = 0;
@@ -166,7 +167,7 @@ function startGame() {
   isPlaying = true;
 
     // Загружаем лучший рекорд с сервера
-  fetch('http://localhost:3000/scores')
+  fetch('${API_URL}/scores')
     .then(res => res.json())
     .then(data => {
       console.log('Лучший рекорд:', data.bestScore);
@@ -202,7 +203,7 @@ function endGame() {
   cat.classList.remove('visible');
   
   // 1. Отправляем рекорд на сервер
-  fetch('http://localhost:3000/scores', {
+  fetch('${API_URL}/scores', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ score: score })
@@ -210,7 +211,7 @@ function endGame() {
   .then(() => {
     console.log('Рекорд отправлен:', score);
     // 2. Сразу запрашиваем обновлённый лучший рекорд из базы
-    return fetch('http://localhost:3000/scores');
+    return fetch('${API_URL}/scores');
   })
   .then(res => res.json())
   .then(data => {
@@ -232,7 +233,7 @@ function winGame() {
   cat.classList.remove('visible');
   
   // 1. Отправляем рекорд на сервер
-  fetch('http://localhost:3000/scores', {
+  fetch('${API_URL}/scores', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ score: score })
@@ -240,7 +241,7 @@ function winGame() {
   .then(() => {
     console.log('Победный рекорд отправлен:', score);
     // 2. Запрашиваем обновлённый лучший рекорд
-    return fetch('http://localhost:3000/scores');
+    return fetch('${API_URL}/scores');
   })
   .then(res => res.json())
   .then(data => {
