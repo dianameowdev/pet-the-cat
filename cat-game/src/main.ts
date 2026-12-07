@@ -33,19 +33,17 @@ const WIN_SCORE: number = POINTS_PER_LEVEL * (MAX_LEVEL - 1);
 // --- ФУНКЦИИ ---
 
 // Плавное ускорение: на 1 уровне 1200мс, на 10 уровне 800мс
-function getCatVisibleTime() {
-  // Вычисляем текущий уровень честно от очков
+function getCatVisibleTime(): number {
   let currentLevel = Math.floor(score / POINTS_PER_LEVEL) + 1;
   if (currentLevel > MAX_LEVEL) currentLevel = MAX_LEVEL;
   
   const base = 1200;
   const min = 800;
-  // Шаг уменьшения за каждый уровень
   const reduction = (currentLevel - 1) * ((base - min) / (MAX_LEVEL - 1));
   return Math.max(min, base - reduction);
 }
 
-function moveCat() {
+function moveCat(): void {
   const areaWidth = gameArea.clientWidth;
   const areaHeight = gameArea.clientHeight;
   const catSize = 160; 
@@ -56,16 +54,16 @@ function moveCat() {
 }
 
 // Единая функция исчезновения (лечит дёрганье)
-function hideCat() {
+function hideCat(): void {
   cat.classList.remove('visible');
   if (isPlaying) {
     setTimeout(() => {
       if (isPlaying) showCat();
-    }, 300); // Пауза 300мс для плавности
+    }, 300); 
   }
 }
 
-function showCat() {
+function showCat(): void {
   if (!isPlaying) return; 
   
   moveCat();
@@ -75,7 +73,6 @@ function showCat() {
 
   const visibleTime = getCatVisibleTime();
 
-  // Таймер на пропуск (ШТРАФ = GAME OVER)
   catTimer = setTimeout(() => {
     if (!isHappy && isPlaying) {
       endGame(); // Пропустил - проиграл
@@ -83,14 +80,13 @@ function showCat() {
   }, visibleTime);
 }
 
-function updateUI() {
-  scoreValue.textContent = score;
-  timeLeftValue.textContent = timeLeft;
+function updateUI(): void {
+  scoreValue.textContent = score.toString();
+  timeLeftValue.textContent = timeLeft.toString();
   
-  // Честный уровень для HUD
   let displayLevel = Math.floor(score / POINTS_PER_LEVEL) + 1;
   if (displayLevel > MAX_LEVEL) displayLevel = MAX_LEVEL;
-  levelValue.textContent = displayLevel;
+  levelValue.textContent = displayLevel.toString();
 
   if (timeLeft <= 5) {
     timeLeftValue.style.color = 'red';
@@ -104,7 +100,7 @@ cat.addEventListener('click', () => {
   if (!isPlaying || isHappy) return; 
 
   isHappy = true;
-  clearTimeout(catTimer); 
+  if (catTimer) clearTimeout(catTimer); 
   
   cat.src = 'cat-happy.png';
   cat.classList.add('squish'); 
@@ -113,16 +109,14 @@ cat.addEventListener('click', () => {
   score++;
   updateUI();
   
-  // Проверяем на победу (набрали 72 очка = 10 уровень)
   if (score >= WIN_SCORE) {
     winGame();
     return;
   }
 
-  // Проверяем на плашку уровня (каждые 8 очков)
   if (score > 0 && score % POINTS_PER_LEVEL === 0) {
     let newLevel = (score / POINTS_PER_LEVEL) + 1;
-    timeLeft += 5; // Бонус 5 секунд за уровень
+    timeLeft += 5; 
     updateUI();
     showLevelUpScreen(newLevel);
     return; 
@@ -132,13 +126,13 @@ cat.addEventListener('click', () => {
 });
 
 // --- ПЛАШКА УРОВНЯ ---
-function showLevelUpScreen(newLevel) {
-  isPlaying = false; // Пауза
-  clearInterval(gameTimer); 
-  clearTimeout(catTimer);
+function showLevelUpScreen(newLevel: number): void {
+  isPlaying = false; 
+  if (gameTimer) clearInterval(gameTimer); 
+  if (catTimer) clearTimeout(catTimer);
   cat.classList.remove('visible'); 
   
-  levelUpValue.textContent = newLevel;
+  levelUpValue.textContent = newLevel.toString();
   levelUpScreen.classList.remove('hidden');
 }
 
@@ -147,8 +141,7 @@ continueBtn.addEventListener('click', () => {
   isPlaying = true;
   showCat(); 
   
-  // Возобновляем таймер игры
-  clearInterval(gameTimer);
+  if (gameTimer) clearInterval(gameTimer);
   gameTimer = setInterval(() => {
     timeLeft--;
     updateUI();
@@ -162,28 +155,25 @@ startBtn.addEventListener('click', () => {
   startGame();
 });
 
-function startGame() {
+function startGame(): void {
   score = 0;
   timeLeft = 50;
   isPlaying = true;
 
-    // Загружаем лучший рекорд с сервера
   fetch(`${API_URL}/scores`)
     .then(res => res.json())
     .then(data => {
       console.log('Лучший рекорд:', data.bestScore);
-      // Можно показать в HUD, но пока просто в консоль
     })
     .catch(err => console.error('Ошибка загрузки рекорда:', err));
   
-  // Скрываем все экраны
   gameOverScreen.classList.add('hidden');
   winScreen.classList.add('hidden'); 
   levelUpScreen.classList.add('hidden');
   startScreen.classList.add('hidden');
   
-  clearInterval(gameTimer);
-  clearTimeout(catTimer);
+  if (gameTimer) clearInterval(gameTimer);
+  if (catTimer) clearTimeout(catTimer);
   
   updateUI();
   showCat();
@@ -195,15 +185,14 @@ function startGame() {
   }, 1000);
 }
 
-function endGame() {
-  if (!isPlaying) return; // Защита от двойного вызова
+function endGame(): void {
+  if (!isPlaying) return; 
   isPlaying = false;
   
-  clearInterval(gameTimer);
-  clearTimeout(catTimer);
+  if (gameTimer) clearInterval(gameTimer);
+  if (catTimer) clearTimeout(catTimer);
   cat.classList.remove('visible');
   
-  // 1. Отправляем рекорд на сервер
   fetch(`${API_URL}/scores`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -211,7 +200,6 @@ function endGame() {
   })
   .then(() => {
     console.log('Рекорд отправлен:', score);
-    // 2. Сразу запрашиваем обновлённый лучший рекорд из базы
     return fetch(`${API_URL}/scores`);
   })
   .then(res => res.json())
@@ -220,20 +208,18 @@ function endGame() {
   })
   .catch(err => console.error('Ошибка сохранения рекорда:', err));
 
-  // 3. Показываем экран Game Over
-  finalScoreValue.textContent = score;
+  finalScoreValue.textContent = score.toString();
   gameOverScreen.classList.remove('hidden');
 }
 
-function winGame() {
+function winGame(): void {
   if (!isPlaying) return;
   isPlaying = false;
   
-  clearInterval(gameTimer);
-  clearTimeout(catTimer);
+  if (gameTimer) clearInterval(gameTimer);
+  if (catTimer) clearTimeout(catTimer);
   cat.classList.remove('visible');
   
-  // 1. Отправляем рекорд на сервер
   fetch(`${API_URL}/scores`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -241,7 +227,6 @@ function winGame() {
   })
   .then(() => {
     console.log('Победный рекорд отправлен:', score);
-    // 2. Запрашиваем обновлённый лучший рекорд
     return fetch(`${API_URL}/scores`);
   })
   .then(res => res.json())
@@ -250,13 +235,11 @@ function winGame() {
   })
   .catch(err => console.error('Ошибка сохранения рекорда:', err));
 
-  // 3. Показываем экран победы
-  winScoreValue.textContent = score;
+  winScoreValue.textContent = score.toString();
   winScreen.classList.remove('hidden');
 }
 
 restartBtn.addEventListener('click', startGame);
 restartBtnWin.addEventListener('click', startGame);
 
-// При загрузке просто показываем HUD с нулями и ждём Start
 updateUI();
