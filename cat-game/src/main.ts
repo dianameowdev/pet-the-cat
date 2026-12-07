@@ -1,33 +1,34 @@
 // --- ЭЛЕМЕНТЫ ---
-const cat = document.getElementById('cat');
-const gameArea = document.getElementById('game-area');
-const scoreValue = document.getElementById('score-value');
-const timeLeftValue = document.getElementById('time-left');
-const levelValue = document.getElementById('level-value');
-const gameOverScreen = document.getElementById('game-over');
-const finalScoreValue = document.getElementById('final-score');
-const restartBtn = document.getElementById('restart-btn');
-const winScreen = document.getElementById('game-win');
-const winScoreValue = document.getElementById('win-score');
-const restartBtnWin = document.getElementById('restart-btn-win');
-const startScreen = document.getElementById('start-screen');
-const startBtn = document.getElementById('start-btn');
-const levelUpScreen = document.getElementById('level-up-screen');
-const levelUpValue = document.getElementById('level-up-value');
-const continueBtn = document.getElementById('continue-btn');
-const API_URL = 'https://cat-game-backend-17fv.onrender.com';
+const cat = document.getElementById('cat') as HTMLImageElement;
+const gameArea = document.getElementById('game-area') as HTMLDivElement;
+const scoreValue = document.getElementById('score-value') as HTMLSpanElement;
+const timeLeftValue = document.getElementById('time-left') as HTMLSpanElement;
+const levelValue = document.getElementById('level-value') as HTMLSpanElement;
+const gameOverScreen = document.getElementById('game-over') as HTMLDivElement;
+const finalScoreValue = document.getElementById('final-score') as HTMLSpanElement;
+const restartBtn = document.getElementById('restart-btn') as HTMLButtonElement;
+const winScreen = document.getElementById('game-win') as HTMLDivElement;
+const winScoreValue = document.getElementById('win-score') as HTMLSpanElement;
+const restartBtnWin = document.getElementById('restart-btn-win') as HTMLButtonElement;
+const startScreen = document.getElementById('start-screen') as HTMLDivElement;
+const startBtn = document.getElementById('start-btn') as HTMLButtonElement;
+const levelUpScreen = document.getElementById('level-up-screen') as HTMLDivElement;
+const levelUpValue = document.getElementById('level-up-value') as HTMLSpanElement;
+const continueBtn = document.getElementById('continue-btn') as HTMLButtonElement;
+
+const API_URL: string = 'https://cat-game-backend-17fv.onrender.com';
 
 // --- НАСТРОЙКИ ---
-let score = 0;
-let timeLeft = 50;
-let isPlaying = false;
-let isHappy = false;
-let catTimer = null;
-let gameTimer = null;
+let score: number = 0;
+let timeLeft: number = 50;
+let isPlaying: boolean = false;
+let isHappy: boolean = false;
+let catTimer: ReturnType<typeof setTimeout> | null = null;
+let gameTimer: ReturnType<typeof setInterval> | null = null;
 
-const POINTS_PER_LEVEL = 8; // 8 очков на уровень
-const MAX_LEVEL = 10;
-const WIN_SCORE = POINTS_PER_LEVEL * (MAX_LEVEL - 1); // 72 очка для победы
+const POINTS_PER_LEVEL: number = 8;
+const MAX_LEVEL: number = 10;
+const WIN_SCORE: number = POINTS_PER_LEVEL * (MAX_LEVEL - 1);
 
 // --- ФУНКЦИИ ---
 
