@@ -16,7 +16,7 @@ const levelUpScreen = document.getElementById('level-up-screen') as HTMLDivEleme
 const levelUpValue = document.getElementById('level-up-value') as HTMLSpanElement;
 const continueBtn = document.getElementById('continue-btn') as HTMLButtonElement;
 
-const API_URL: string = 'https://cat-game-backend-17fv.onrender.com';
+const API_URL: string = '/api';
 
 // --- НАСТРОЙКИ ---
 let score: number = 0;

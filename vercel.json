@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://cat-game-backend-17fv.onrender.com/$1"
+    }
+  ]
+}
