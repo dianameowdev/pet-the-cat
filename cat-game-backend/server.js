@@ -15,7 +15,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// 2. Добавляем Middleware для логов всех запросов
+// 2. Middleware для логов всех запросов
 app.use((req, res, next) => {
   logger.info({ method: req.method, url: req.url }, 'Входящий запрос');
   next();
@@ -29,7 +29,7 @@ const pool = new Pool({
   }
 });
 
-// Создаём таблицу для рекордов
+// Создаём таблицы
 pool.query(`
   CREATE TABLE IF NOT EXISTS scores (
     id SERIAL PRIMARY KEY,
@@ -39,8 +39,21 @@ pool.query(`
   )
 `).then(() => {
   logger.info('Таблица scores готова!');
-}).catch(err => logger.error({ err }, 'Ошибка создания таблицы'));
+}).catch(err => logger.error({ err }, 'Ошибка создания таблицы scores'));
 
+pool.query(`
+  CREATE TABLE IF NOT EXISTS errors (
+    id SERIAL PRIMARY KEY,
+    message TEXT NOT NULL,
+    stack TEXT,
+    url TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )
+`).then(() => {
+  logger.info('Таблица errors готова!');
+}).catch(err => logger.error({ err }, 'Ошибка создания таблицы errors'));
+
+// --- РОУТЫ ДЛЯ РЕКОРДОВ ---
 // 1. GET /scores — отдаём лучший рекорд
 app.get('/scores', (req, res) => {
   pool.query('SELECT MAX(score) AS "bestScore" FROM scores')
@@ -71,6 +84,44 @@ app.post('/scores', (req, res) => {
       logger.error({ err }, 'Ошибка при сохранении рекорда');
       res.status(500).json({ error: err.message });
     });
+});
+
+// --- РОУТЫ ДЛЯ ОШИБОК (МОНИТОРИНГ) ---
+// 3. POST /errors — сохраняем ошибку с фронтенда
+app.post('/errors', (req, res) => {
+  const { message, stack, url } = req.body;
+  
+  logger.warn({ message, url }, 'Получена ошибка с фронтенда');
+
+  pool.query(
+    'INSERT INTO errors (message, stack, url) VALUES ($1, $2, $3) RETURNING id', 
+    [message, stack, url]
+  )
+  .then(result => res.json({ success: true, id: result.rows[0].id }))
+  .catch(err => {
+    logger.error({ err }, 'Ошибка сохранения ошибки');
+    res.status(500).json({ error: err.message });
+  });
+});
+
+// 4. GET /errors — получаем список ошибок (для админки)
+app.get('/errors', (req, res) => {
+  pool.query('SELECT * FROM errors ORDER BY created_at DESC LIMIT 50')
+    .then(result => res.json(result.rows))
+    .catch(err => res.status(500).json({ error: err.message }));
+});
+
+// --- ГЛОБАЛЬНЫЙ ОБРАБОТЧИК ОШИБОК EXPRESS ---
+// Должен быть ПОСЛЕДНИМ middleware перед app.listen!
+app.use((err, req, res, next) => {
+  logger.error({ err }, 'Необработанная ошибка на сервере');
+  
+  pool.query(
+    'INSERT INTO errors (message, stack, url) VALUES ($1, $2, $3)',
+    [err.message, err.stack, req.url]
+  ).catch(dbErr => logger.error({ err: dbErr }, 'Не удалось сохранить ошибку'));
+
+  res.status(500).json({ error: 'Internal Server Error' });
 });
 
 const PORT = process.env.PORT || 3000;
