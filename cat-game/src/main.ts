@@ -243,3 +243,20 @@ restartBtn.addEventListener('click', startGame);
 restartBtnWin.addEventListener('click', startGame);
 
 updateUI();
+
+// Глобальный перехватчик ошибок на фронтенде
+window.addEventListener('error', (event) => {
+  const errorData = {
+    message: event.message,
+    stack: event.error?.stack || '',
+    url: window.location.href
+  };
+
+  fetch(`${API_URL}/errors`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(errorData)
+  }).catch(() => {
+    // Если не удалось отправить ошибку — молчим
+  });
+});
