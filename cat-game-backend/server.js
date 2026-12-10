@@ -53,8 +53,11 @@ pool.query(`
   logger.info('Таблица errors готова!');
 }).catch(err => logger.error({ err }, 'Ошибка создания таблицы errors'));
 
-// --- РОУТЫ ДЛЯ РЕКОРДОВ ---
-// 1. GET /scores — отдаём лучший рекорд
+// ==========================================
+// --- РОУТЫ ДЛЯ РЕКОРДОВ (ИГРА) ---
+// ==========================================
+
+// 1. GET /scores — отдаём лучший рекорд (для игры)
 app.get('/scores', (req, res) => {
   pool.query('SELECT MAX(score) AS "bestScore" FROM scores')
     .then(result => {
@@ -67,7 +70,7 @@ app.get('/scores', (req, res) => {
     });
 });
 
-// 2. POST /scores — сохраняем новый рекорд
+// 2. POST /scores — сохраняем новый рекорд (из игры)
 app.post('/scores', (req, res) => {
   const { score } = req.body;
   if (score === undefined) {
@@ -86,7 +89,34 @@ app.post('/scores', (req, res) => {
     });
 });
 
+// 5. GET /scores/all — получаем ВСЕ рекорды (для админки)
+app.get('/scores/all', (req, res) => {
+  pool.query('SELECT * FROM scores ORDER BY created_at DESC LIMIT 100')
+    .then(result => res.json(result.rows))
+    .catch(err => {
+      logger.error({ err }, 'Ошибка получения всех рекордов');
+      res.status(500).json({ error: err.message });
+    });
+});
+
+// 6. DELETE /scores/:id — удаляем рекорд по ID (для админки)
+app.delete('/scores/:id', (req, res) => {
+  const { id } = req.params;
+  pool.query('DELETE FROM scores WHERE id = $1', [id])
+    .then(() => {
+      logger.info({ id }, 'Рекорд удалён');
+      res.json({ success: true });
+    })
+    .catch(err => {
+      logger.error({ err }, 'Ошибка удаления рекорда');
+      res.status(500).json({ error: err.message });
+    });
+});
+
+// ==========================================
 // --- РОУТЫ ДЛЯ ОШИБОК (МОНИТОРИНГ) ---
+// ==========================================
+
 // 3. POST /errors — сохраняем ошибку с фронтенда
 app.post('/errors', (req, res) => {
   const { message, stack, url } = req.body;
@@ -111,7 +141,23 @@ app.get('/errors', (req, res) => {
     .catch(err => res.status(500).json({ error: err.message }));
 });
 
+// 7. DELETE /errors/:id — удаляем ошибку по ID (для админки)
+app.delete('/errors/:id', (req, res) => {
+  const { id } = req.params;
+  pool.query('DELETE FROM errors WHERE id = $1', [id])
+    .then(() => {
+      logger.info({ id }, 'Ошибка удалена');
+      res.json({ success: true });
+    })
+    .catch(err => {
+      logger.error({ err }, 'Ошибка удаления ошибки');
+      res.status(500).json({ error: err.message });
+    });
+});
+
+// ==========================================
 // --- ГЛОБАЛЬНЫЙ ОБРАБОТЧИК ОШИБОК EXPRESS ---
+// ==========================================
 // Должен быть ПОСЛЕДНИМ middleware перед app.listen!
 app.use((err, req, res, next) => {
   logger.error({ err }, 'Необработанная ошибка на сервере');
