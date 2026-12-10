@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Pet the Cat</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #f5f5f5; margin: 0; padding: 20px; color: #333; }
+    h1 { color: #d87093; text-align: center; }
+    .container { max-width: 1200px; margin: 0 auto; display: flex; gap: 20px; flex-wrap: wrap; }
+    .panel { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); flex: 1; min-width: 450px; }
+    h2 { margin-top: 0; font-size: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+    th { background: #fafafa; }
+    button { background: #ff69b4; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #d87093; }
+    .empty { text-align: center; color: #999; padding: 20px; }
+  </style>
+</head>
+<body>
+
+  <h1>🐱 Admin Panel</h1>
+  
+  <div class="container">
+    <div class="panel">
+      <h2>🏆 All Scores</h2>
+      <table id="scores-table">
+        <thead>
+          <tr><th>ID</th><th>Score</th><th>Date</th><th>Action</th></tr>
+        </thead>
+        <tbody id="scores-body"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>🐞 Errors</h2>
+      <table id="errors-table">
+        <thead>
+          <tr><th>ID</th><th>Message</th><th>Date</th><th>Action</th></tr>
+        </thead>
+        <tbody id="errors-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // ВАЖНО: для локального теста поменяй '/api' на ссылку Render.
+    // Для продакшена (Vercel) оставь '/api'.
+    const API_URL = '/api';
+
+    // Загрузка рекордов
+    async function loadScores() {
+      try {
+        const res = await fetch(`${API_URL}/scores/all`);
+        const data = await res.json();
+        const tbody = document.getElementById('scores-body');
+        tbody.innerHTML = '';
+        
+        if (data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="empty">No scores yet</td></tr>';
+          return;
+        }
+
+        data.forEach(score => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${score.id}</td>
+            <td>${score.score}</td>
+            <td>${new Date(score.created_at).toLocaleString()}</td>
+            <td><button onclick="deleteScore(${score.id})">Delete</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) { console.error('Ошибка загрузки рекордов:', err); }
+    }
+
+    // Загрузка ошибок
+    async function loadErrors() {
+      try {
+        const res = await fetch(`${API_URL}/errors`);
+        const data = await res.json();
+        const tbody = document.getElementById('errors-body');
+        tbody.innerHTML = '';
+        
+        if (data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="empty">No errors yet</td></tr>';
+          return;
+        }
+
+        data.forEach(error => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${error.id}</td>
+            <td>${error.message}</td>
+            <td>${new Date(error.created_at).toLocaleString()}</td>
+            <td><button onclick="deleteError(${error.id})">Delete</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) { console.error('Ошибка загрузки ошибок:', err); }
+    }
+
+    // Удаление
+    async function deleteScore(id) {
+      if (!confirm('Удалить этот рекорд?')) return;
+      await fetch(`${API_URL}/scores/${id}`, { method: 'DELETE' });
+      loadScores();
+    }
+
+    async function deleteError(id) {
+      if (!confirm('Удалить эту ошибку?')) return;
+      await fetch(`${API_URL}/errors/${id}`, { method: 'DELETE' });
+      loadErrors();
+    }
+
+    // Загружаем данные при старте
+    loadScores();
+    loadErrors();
+  </script>
+
+</body>
+</html>
