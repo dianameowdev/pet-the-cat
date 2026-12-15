@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cat-game-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cat-game-backend
+  template:
+    metadata:
+      labels:
+        app: cat-game-backend
+    spec:
+      containers:
+      - name: backend
+        image: cat-game-backend:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 3000
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: db-secret
+              key: DATABASE_URL
