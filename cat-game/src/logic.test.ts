@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getCatVisibleTime, getLevel, isWin, POINTS_PER_LEVEL, WIN_SCORE } from './logic';
+import { getCatVisibleTime, getLevel, isWin } from './logic';
 
 describe('getCatVisibleTime', () => {
   it('на 0 очков (1 уровень) возвращает 1200', () => {
