@@ -1,3 +1,6 @@
+// --- ИМПОРТЫ ИЗ LOGIC ---
+import { getCatVisibleTime, POINTS_PER_LEVEL, MAX_LEVEL, WIN_SCORE } from './logic';
+
 // --- ЭЛЕМЕНТЫ ---
 const cat = document.getElementById('cat') as HTMLImageElement;
 const gameArea = document.getElementById('game-area') as HTMLDivElement;
@@ -26,22 +29,7 @@ let isHappy: boolean = false;
 let catTimer: ReturnType<typeof setTimeout> | null = null;
 let gameTimer: ReturnType<typeof setInterval> | null = null;
 
-const POINTS_PER_LEVEL: number = 8;
-const MAX_LEVEL: number = 10;
-const WIN_SCORE: number = POINTS_PER_LEVEL * (MAX_LEVEL - 1);
-
 // --- ФУНКЦИИ ---
-
-// Плавное ускорение: на 1 уровне 1200мс, на 10 уровне 800мс
-function getCatVisibleTime(): number {
-  let currentLevel = Math.floor(score / POINTS_PER_LEVEL) + 1;
-  if (currentLevel > MAX_LEVEL) currentLevel = MAX_LEVEL;
-  
-  const base = 1200;
-  const min = 800;
-  const reduction = (currentLevel - 1) * ((base - min) / (MAX_LEVEL - 1));
-  return Math.max(min, base - reduction);
-}
 
 function moveCat(): void {
   const areaWidth = gameArea.clientWidth;
@@ -71,7 +59,7 @@ function showCat(): void {
   cat.classList.add('visible');
   isHappy = false;
 
-  const visibleTime = getCatVisibleTime();
+  const visibleTime = getCatVisibleTime(score); // ← передаём score
 
   catTimer = setTimeout(() => {
     if (!isHappy && isPlaying) {
