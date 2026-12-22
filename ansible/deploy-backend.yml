@@ -1,0 +1,50 @@
+---
+- name: Deploy Cat Game Backend
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install Node.js and npm
+      apt:
+        name:
+          - nodejs
+          - npm
+        state: present
+
+    - name: Create app directory
+      file:
+        path: /opt/cat-game-backend
+        state: directory
+        mode: '0755'
+        owner: diana
+        group: diana
+
+    - name: Copy backend files
+      copy:
+        src: /Users/meow/Desktop/pet-the-cat-project/cat-game-backend/
+        dest: /opt/cat-game-backend/
+        owner: diana
+        group: diana
+        mode: '0644'
+
+    - name: Install dependencies
+      command: npm install
+      args:
+        chdir: /opt/cat-game-backend
+      become_user: diana
+
+    - name: Install pm2 globally
+      npm:
+        name: pm2
+        global: yes
+
+    - name: Start backend with pm2
+      command: pm2 start server.js --name cat-game-backend
+      args:
+        chdir: /opt/cat-game-backend
+      become_user: diana
+

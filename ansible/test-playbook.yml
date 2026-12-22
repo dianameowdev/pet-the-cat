@@ -1,0 +1,16 @@
+---
+- name: Test Ansible locally
+  hosts: local
+  tasks:
+    - name: Create a test file
+      copy:
+        content: "Hello from Ansible!\n"
+        dest: /tmp/ansible-test.txt
+
+    - name: Show the file content
+      command: cat /tmp/ansible-test.txt
+      register: result
+
+    - name: Print result
+      debug:
+        var: result.stdout
